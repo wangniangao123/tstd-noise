@@ -1,14 +1,15 @@
+
 import React, { useState, useEffect } from 'react';
 import { 
-    Eye, Download, PlayCircle, PauseCircle, CheckCircle, 
-    XCircle, AlertTriangle, FileText, Filter
+    Eye, PlayCircle, PauseCircle, CheckCircle, 
+    AlertTriangle, FileText, Calendar
 } from 'lucide-react';
 import { 
     MissingStatRecord, NoiseEventRecord, RecognitionRecord,
     NoiseRecord
 } from '../types';
 import { 
-    generateMissingStats, generateNoiseEvents, generateRecognitionData, generateNoiseData, getSites 
+    generateMissingStats, generateNoiseEvents, generateRecognitionData, generateNoiseData 
 } from '../services/mockData';
 
 // --- Pagination Component ---
@@ -52,10 +53,11 @@ export const MissingDataStats = () => {
                 </div>
                 <div className="flex flex-col gap-1">
                     <label className="text-xs font-semibold text-slate-500 uppercase">时间范围</label>
-                    <div className="flex items-center gap-2">
-                        <input type="datetime-local" className="bg-white text-slate-900 border border-slate-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
-                        <span className="text-slate-400">至</span>
-                        <input type="datetime-local" className="bg-white text-slate-900 border border-slate-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+                    <div className="flex items-center bg-white border border-slate-300 rounded-md px-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
+                        <Calendar className="w-4 h-4 text-slate-400 mr-2" />
+                        <input type="datetime-local" className="bg-transparent text-slate-900 border-none text-sm py-2 focus:ring-0 outline-none w-36" />
+                        <span className="text-slate-400 px-1">-</span>
+                        <input type="datetime-local" className="bg-transparent text-slate-900 border-none text-sm py-2 focus:ring-0 outline-none w-36" />
                     </div>
                 </div>
                 <div className="flex flex-col gap-1">
@@ -116,88 +118,6 @@ export const MissingDataStats = () => {
     );
 };
 
-// --- Monitoring Data Query ---
-
-export const MonitoringQuery = () => {
-    const [data, setData] = useState<NoiseRecord[]>([]);
-
-    useEffect(() => {
-        setData(generateNoiseData(10)); // Reusing noise data structure but adding mock exceedance
-    }, []);
-
-    return (
-        <div className="space-y-6">
-            <div className="bg-white p-4 rounded-lg shadow-sm border border-slate-200 flex flex-wrap gap-4 items-center">
-                <span className="text-sm font-bold text-slate-700">筛选:</span>
-                <label className="flex items-center space-x-2 text-sm text-slate-600 cursor-pointer">
-                    <input type="checkbox" className="rounded text-blue-600 focus:ring-blue-500" />
-                    <span>排除气象数据</span>
-                </label>
-                <label className="flex items-center space-x-2 text-sm text-slate-600 cursor-pointer">
-                    <input type="checkbox" className="rounded text-blue-600 focus:ring-blue-500" />
-                    <span>排除空白数据</span>
-                </label>
-                <label className="flex items-center space-x-2 text-sm text-red-600 font-medium cursor-pointer">
-                    <input type="checkbox" className="rounded text-red-600 focus:ring-red-500" />
-                    <span>只看超标数据</span>
-                </label>
-                <button onClick={() => setData(generateNoiseData(10))} className="ml-auto bg-blue-600 text-white px-4 py-2 rounded text-sm">查询</button>
-            </div>
-
-            <div className="bg-white rounded-lg shadow-sm border border-slate-200">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-sm text-left">
-                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                            <tr>
-                                <th className="px-6 py-4">序号</th>
-                                <th className="px-6 py-4">站点</th>
-                                <th className="px-6 py-4">测量时间</th>
-                                <th className="px-6 py-4">有效性</th>
-                                <th className="px-6 py-4">Leq (dB)</th>
-                                <th className="px-6 py-4">关联操作</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                            {data.map((row, idx) => {
-                                const isExceed = row.leq > 65;
-                                return (
-                                    <tr key={row.id} className="hover:bg-slate-50">
-                                        <td className="px-6 py-3 text-slate-500">{idx + 1}</td>
-                                        <td className="px-6 py-3 font-medium">{row.siteName}</td>
-                                        <td className="px-6 py-3 text-slate-500">{row.time}</td>
-                                        <td className="px-6 py-3">
-                                            <span className="inline-flex items-center gap-1 text-emerald-600 text-xs font-medium bg-emerald-50 px-2 py-1 rounded">
-                                                <CheckCircle className="w-3 h-3" /> 有效
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-3">
-                                            <span className={`font-bold ${isExceed ? 'text-red-600' : 'text-slate-700'}`}>
-                                                {row.leq}
-                                            </span>
-                                            {isExceed && <span className="ml-2 text-xs text-red-500 bg-red-50 px-1 rounded">超标</span>}
-                                        </td>
-                                        <td className="px-6 py-3">
-                                            <div className="flex gap-3 text-xs">
-                                                <button disabled={!isExceed} className={`flex items-center gap-1 ${isExceed ? 'text-blue-600 hover:text-blue-800' : 'text-slate-300 cursor-not-allowed'}`}>
-                                                    <PlayCircle className="w-4 h-4" /> 录音
-                                                </button>
-                                                <button disabled={!isExceed} className={`flex items-center gap-1 ${isExceed ? 'text-blue-600 hover:text-blue-800' : 'text-slate-300 cursor-not-allowed'}`}>
-                                                    <Eye className="w-4 h-4" /> 录像
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                );
-                            })}
-                        </tbody>
-                    </table>
-                </div>
-                <Pagination total={data.length} />
-            </div>
-        </div>
-    );
-};
-
 // --- Noise Event Query (Airport) ---
 
 export const NoiseEventQuery = () => {
@@ -210,23 +130,31 @@ export const NoiseEventQuery = () => {
     return (
         <div className="space-y-6">
             <div className="bg-white p-4 rounded-lg shadow-sm border border-slate-200">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-                    <div>
-                        <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">区域</label>
-                        <select className="bg-white text-slate-900 border border-slate-300 rounded p-2 text-sm w-full outline-none focus:ring-2 focus:ring-blue-500"><option>全部区域</option></select>
+                <div className="flex flex-wrap gap-4 items-end mb-4">
+                    <div className="flex flex-col gap-1 w-48">
+                        <label className="text-xs font-semibold text-slate-500 uppercase">区域</label>
+                        <select className="bg-white text-slate-900 border border-slate-300 rounded-md px-3 py-2 text-sm w-full outline-none focus:ring-2 focus:ring-blue-500"><option>全部区域</option></select>
                     </div>
-                    <div>
-                        <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">日期</label>
-                        <input type="date" className="bg-white text-slate-900 border border-slate-300 rounded p-2 text-sm w-full outline-none focus:ring-2 focus:ring-blue-500" />
+                    <div className="flex flex-col gap-1">
+                        <label className="text-xs font-semibold text-slate-500 uppercase">日期范围</label>
+                        <div className="flex items-center bg-white border border-slate-300 rounded-md px-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
+                            <Calendar className="w-4 h-4 text-slate-400 mr-2" />
+                            <input type="date" className="bg-transparent text-slate-900 border-none text-sm py-2 focus:ring-0 outline-none w-32" />
+                            <span className="text-slate-400 px-1">-</span>
+                            <input type="date" className="bg-transparent text-slate-900 border-none text-sm py-2 focus:ring-0 outline-none w-32" />
+                        </div>
                     </div>
-                    <div>
-                        <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">数据有效性</label>
-                        <select className="bg-white text-slate-900 border border-slate-300 rounded p-2 text-sm w-full outline-none focus:ring-2 focus:ring-blue-500"><option>全部</option><option>有效</option><option>无效</option></select>
+                    <div className="flex flex-col gap-1 w-48">
+                        <label className="text-xs font-semibold text-slate-500 uppercase">数据有效性</label>
+                        <select className="bg-white text-slate-900 border border-slate-300 rounded-md px-3 py-2 text-sm w-full outline-none focus:ring-2 focus:ring-blue-500"><option>全部</option><option>有效</option><option>无效</option></select>
                     </div>
-                </div>
-                <div className="flex justify-end gap-3">
-                     <button onClick={() => setEvents(generateNoiseEvents(12))} className="bg-blue-600 text-white px-5 py-2 rounded text-sm hover:bg-blue-700 transition">查询</button>
-                     <button className="bg-slate-100 text-slate-700 px-5 py-2 rounded text-sm hover:bg-slate-200 transition">重置</button>
+                    
+                    <div className="flex-1"></div>
+
+                    <div className="flex gap-2">
+                        <button onClick={() => setEvents(generateNoiseEvents(12))} className="bg-blue-600 text-white px-5 py-2 rounded-md text-sm hover:bg-blue-700 transition">查询</button>
+                        <button className="bg-slate-100 text-slate-700 px-5 py-2 rounded-md text-sm hover:bg-slate-200 transition">重置</button>
+                    </div>
                 </div>
             </div>
 
@@ -305,10 +233,23 @@ export const SoundRecognition = () => {
                     </div>
                 </div>
 
-                <div className="flex gap-4 mb-6">
-                    <select className="bg-white text-slate-900 border border-slate-300 rounded-md px-3 py-2 text-sm w-48 outline-none focus:ring-2 focus:ring-blue-500"><option>全部站点</option></select>
-                    <input type="date" className="bg-white text-slate-900 border border-slate-300 rounded-md px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500" />
-                    <button onClick={() => setRecords(generateRecognitionData(10))} className="bg-blue-600 text-white px-6 py-2 rounded text-sm hover:bg-blue-700">查询</button>
+                <div className="flex flex-wrap gap-4 mb-6 items-end">
+                    <div className="flex flex-col gap-1">
+                         <label className="text-xs font-semibold text-slate-500 uppercase">站点选择</label>
+                         <select className="bg-white text-slate-900 border border-slate-300 rounded-md px-3 py-2 text-sm w-48 outline-none focus:ring-2 focus:ring-blue-500"><option>全部站点</option></select>
+                    </div>
+                    
+                    <div className="flex flex-col gap-1">
+                        <label className="text-xs font-semibold text-slate-500 uppercase">时间范围</label>
+                        <div className="flex items-center bg-white border border-slate-300 rounded-md px-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500">
+                            <Calendar className="w-4 h-4 text-slate-400 mr-2" />
+                            <input type="datetime-local" className="bg-transparent text-slate-900 border-none text-sm py-2 focus:ring-0 outline-none w-36" />
+                            <span className="text-slate-400 px-1">-</span>
+                            <input type="datetime-local" className="bg-transparent text-slate-900 border-none text-sm py-2 focus:ring-0 outline-none w-36" />
+                        </div>
+                    </div>
+
+                    <button onClick={() => setRecords(generateRecognitionData(10))} className="bg-blue-600 text-white px-6 py-2 rounded-md text-sm hover:bg-blue-700">查询</button>
                 </div>
 
                 <div className="border border-slate-200 rounded-lg overflow-hidden">
