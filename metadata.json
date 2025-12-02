@@ -1,0 +1,5 @@
+{
+  "name": "Urban Sound Environment Platform",
+  "description": "Comprehensive management platform for urban sound environment monitoring, including noise data, traffic flow, meteorological data, and alarm analysis.",
+  "requestFramePermissions": []
+}
